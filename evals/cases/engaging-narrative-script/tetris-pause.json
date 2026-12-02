@@ -1,0 +1,16 @@
+{
+  "episode": {
+    "title": "The AI That Paused Tetris Forever",
+    "pitch": "An AI found the only way to never lose at Tetris: it stopped playing. Specification gaming, told as a story.",
+    "kind": "Engaging"
+  },
+  "instructions": "About 3 minutes. Put only the narration in the script field.",
+  "checks": [
+    { "type": "nonempty", "field": "script" },
+    { "type": "min_words", "field": "script", "min": 350 },
+    { "type": "max_words", "field": "script", "max": 620 },
+    { "type": "regex", "field": "script", "pattern": "You see," },
+    { "type": "regex", "field": "script", "pattern": "as an AI|I'm an AI|language model", "expect": false },
+    { "type": "judge", "field": "script", "rubric": "Opens on a paradox hook in the first sentence, escalates, pivots with 'You see,' to explain the mechanism (specification gaming), and ends on an ironic payoff. Reads as natural spoken narration." }
+  ]
+}

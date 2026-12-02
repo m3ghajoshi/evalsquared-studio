@@ -1,0 +1,15 @@
+{
+  "episode": {
+    "title": "What is the Pareto frontier?",
+    "pitch": "The most-shared chart in AI is built on cost per task, not the price list. The frontier is a filter, not a recommendation.",
+    "kind": "Educational"
+  },
+  "instructions": "3-4 minutes. Put only the narration in the script field.",
+  "checks": [
+    { "type": "nonempty", "field": "script" },
+    { "type": "min_words", "field": "script", "min": 380 },
+    { "type": "max_words", "field": "script", "max": 640 },
+    { "type": "judge", "field": "script", "rubric": "After hearing it, a viewer could explain what a Pareto frontier is, why cost per task differs from price per token, and why the frontier rules options out rather than picking one." },
+    { "type": "judge", "field": "script", "rubric": "No employer disclosure line and no 'why this is on an evals channel' framing." }
+  ]
+}

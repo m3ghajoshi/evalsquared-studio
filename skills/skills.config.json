@@ -1,0 +1,12 @@
+{
+  "engaging-narrative-script": { "stage": "script", "label": "Engaging (story first)" },
+  "educational-script-writer": { "stage": "script", "label": "Educational (teach first)" },
+  "youtube-script-writer": { "stage": "script", "label": "Conversational" },
+  "conversational-script-editor": { "stage": "script", "label": "Polish for the ear" },
+  "ted-ed-style-video": { "stage": "animate", "needsSandbox": true, "label": "TED-Ed" },
+  "viral-animated-style": { "stage": "animate", "needsSandbox": true, "label": "Viral animated" },
+  "vox-style-video": { "stage": "animate", "needsSandbox": true, "label": "Vox map" },
+  "youtube-video-packaging": { "stage": "package", "needsSandbox": true, "label": "Package for YouTube" },
+  "youtube-shorts-from-episode": { "stage": "package", "needsSandbox": true, "label": "Cut Shorts" },
+  "youtube-to-substack": { "stage": "posted", "label": "Substack post" }
+}

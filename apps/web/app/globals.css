@@ -1,0 +1,53 @@
+/* EvalSquared palette: cream paper, warm ink; gold write, tomato record, blue make, green ship */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f1e3, #191712); --ink: light-dark(#2b251d, #f2ebdc); --mute: light-dark(#7a6d58, #b5aa93);
+  --line: light-dark(#e3d7bd, #3b352b); --card: light-dark(#efe5cf, #221f19); --card2: light-dark(#fffbf2, #2b2720);
+  --write: #dfa21e; --record: #d4553b; --make: #3b6fd6; --ship: #2e8b67;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Figtree, system-ui, sans-serif; }
+a { color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
+.muted { color: var(--mute); }
+.btn { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--ink); background: var(--ink); color: var(--bg); font-weight: 700; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.red { background: var(--record); border-color: var(--record); color: #fff; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+input[type=text], textarea, select { width: 100%; background: var(--card2); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+label.f { display: block; font-size: 13px; font-weight: 700; color: var(--mute); margin: 14px 0 6px; }
+
+header.top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 20px 3vw 6px; }
+header.top h1 { font-size: 30px; margin: 0; font-weight: 800; }
+header.top .sp { flex: 1; }
+header.top form { display: flex; gap: 8px; }
+
+.board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; padding: 14px 3vw 40px; align-items: start; }
+@media (max-width: 1100px) { .board { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); overflow-x: auto; } }
+.col { background: var(--card); border-radius: 14px; padding: 0 8px 10px; min-height: 240px; display: flex; flex-direction: column; gap: 8px; }
+.col.over { outline: 3px dashed var(--make); outline-offset: -3px; }
+.stn { position: relative; margin: 0 -8px 4px; padding: 30px 12px 6px; font-size: 14px; font-weight: 800; }
+.stn::before { content: ""; position: absolute; left: -6px; right: -6px; top: 12px; height: 7px; background: var(--c); border-radius: 4px; }
+.stn i { position: absolute; left: 12px; top: 4px; width: 23px; height: 23px; border-radius: 50%; background: var(--c); color: #fff; border: 5px solid var(--c); font-style: normal; font-size: 11px; display: grid; place-items: center; }
+.card { display: block; background: var(--card2); border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 10px; text-decoration: none; cursor: grab; }
+.card b { font-size: 13.5px; line-height: 1.3; }
+.card small { display: block; color: var(--mute); font-size: 12px; margin-top: 4px; }
+
+.sheet { max-width: 1180px; margin: 0 auto; padding: 16px 3vw 60px; }
+.steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 20px; }
+.steps button { border: 2px solid var(--line); background: var(--card2); border-radius: 999px; padding: 6px 14px; font-weight: 700; cursor: pointer; }
+.steps button[aria-current=true] { border-color: var(--ink); }
+.cols2 { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; }
+@media (max-width: 900px) { .cols2 { grid-template-columns: minmax(0, 1fr); } }
+.box { background: var(--card); border-radius: 14px; padding: 16px; }
+.box h4 { margin: 0 0 8px; }
+.run { border-top: 1px solid var(--line); padding: 8px 0; font-size: 14px; }
+.run pre { white-space: pre-wrap; font-size: 12px; max-height: 220px; overflow: auto; background: var(--card2); padding: 8px; border-radius: 8px; }
+.media video, .media img { width: 100%; border-radius: 12px; background: #000; display: block; }
+.shorts { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+
+.prompter { position: fixed; inset: 0; background: #000; color: #fff; z-index: 50; overflow: hidden; }
+.prompter .text { position: absolute; left: 8vw; right: 8vw; font-weight: 700; line-height: 1.35; will-change: transform; }
+.prompter .bar { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; background: rgba(22,24,30,.94); padding: 10px 14px; border-radius: 14px; }
+.prompter .line { position: absolute; left: 0; right: 0; top: 36%; border-top: 2px solid rgba(223,162,30,.5); }
+.signin { max-width: 420px; margin: 18vh auto; text-align: center; }
