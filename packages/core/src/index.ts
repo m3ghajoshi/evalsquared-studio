@@ -9,3 +9,4 @@ export * from "./queue.ts";
 export * from "./episodes.ts";
 export * as storage from "./storage.ts";
 export * as sandbox from "./sandbox.ts";
+export { importStudio } from "./import-studio";

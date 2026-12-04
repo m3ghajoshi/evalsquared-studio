@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { addAsset, createEpisode, enqueueRun, getEpisode, storage, updateEpisode, type EpisodePatch, type Stage } from "@studio/core";
+import { resolve } from "node:path";
+import { addAsset, createEpisode, importStudio, enqueueRun, getEpisode, storage, updateEpisode, type EpisodePatch, type Stage } from "@studio/core";
 import { requireUser } from "@/auth";
 
 async function own(id: string) {
@@ -52,4 +53,11 @@ export async function finishTakeUpload(id: string, key: string, fileName: string
   await updateEpisode(id, { data: { ...e.data, chosenTakeId: a.id } });
   revalidatePath(`/episodes/${id}`);
   return a.id;
+}
+
+/** Load the episodes from the claude.ai Studio prototype. Safe to run twice. */
+export async function importStudioAction() {
+  const u = await requireUser();
+  await importStudio(u.email, resolve(process.cwd(), "../../seed/studio-export.json"));
+  revalidatePath("/");
 }

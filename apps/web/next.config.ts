@@ -7,7 +7,7 @@ const config: NextConfig = {
   serverExternalPackages: ["postgres"],
   // Deploys from apps/web, but skills/ lives at the repo root. Ship it with the server code.
   outputFileTracingRoot: resolve(__dirname, "../.."),
-  outputFileTracingIncludes: { "/**": ["../../skills/**/*"] },
+  outputFileTracingIncludes: { "/**": ["../../skills/**/*", "../../seed/studio-export.json"] },
 };
 
 export default config;
