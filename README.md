@@ -83,6 +83,20 @@ For Google sign-in, create an OAuth client at console.cloud.google.com with redi
 
 In the chat app, try: "List my episodes, read the engaging-narrative-script skill and write the Tetris script, then save it." Or: "Run vox-style-video on the RSA episode."
 
+## Renders on Modal
+
+`deploy/modal_app.py` runs two containers on Modal:
+- **sandbox** runs the code a model writes while following a skill. It holds no keys except its own token.
+- **drain_queue** is the job runner. It wakes every minute, works through queued skill runs, then exits, so you pay only while it renders.
+
+GitHub deploys both on every merge to `main` that touches them (`.github/workflows/deploy-modal.yml`).
+
+It needs:
+- **In GitHub:** the repo secrets `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET`.
+- **In Modal:**
+  - `evalsquared`: holds `DATABASE_URL`, `S3_*`, the model keys and `SANDBOX_TOKEN`.
+  - `evalsquared-sandbox`: holds only `SANDBOX_TOKEN`, with the same value.
+
 ## Tests
 
 `npm test` runs unit tests plus integration tests against a real embedded Postgres and the real sandbox server. Models are scripted, so it needs no keys and costs nothing. CI runs typecheck, tests and the web build on every push and pull request.
