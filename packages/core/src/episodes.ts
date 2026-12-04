@@ -23,7 +23,7 @@ export async function createEpisode(ownerId: string, title: string, pitch = "") 
   return e;
 }
 
-export type EpisodePatch = Partial<{ title: string; pitch: string; notes: string; kind: string | null; stage: Stage; animSkill: string | null; script: string; archived: boolean; data: EpisodeData }>;
+export type EpisodePatch = Partial<{ title: string; pitch: string; notes: string; kind: string | null; stage: Stage; animSkill: string | null; script: string; folder: string | null; archived: boolean; data: EpisodeData }>;
 
 /** Shallow-merges `data` so callers can update one part (pkg, shorts...) at a time. */
 export async function updateEpisode(id: string, patch: EpisodePatch) {
@@ -38,6 +38,11 @@ export const listAssets = (episodeId: string) => db().select().from(assets).wher
 
 export async function addAsset(a: typeof assets.$inferInsert) {
   const [row] = await db().insert(assets).values(a).returning();
+  return row;
+}
+
+export async function updateAsset(id: string, patch: Partial<typeof assets.$inferInsert>) {
+  const [row] = await db().update(assets).set(patch).where(eq(assets.id, id)).returning();
   return row;
 }
 

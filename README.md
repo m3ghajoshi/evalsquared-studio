@@ -26,6 +26,7 @@ The skills in `skills/` (script writers, TED-Ed / Viral / Vox animation, packagi
 | `sandbox/` | A container with ffmpeg, Python audio tools and Node, where a skill's code runs, one folder per run. |
 | `apps/mcp` | Studio as an MCP connector, so any chat app can list episodes, read your skills, save scripts and start renders. |
 | `evals/` | Test cases per skill. `npm run evals` runs them on several models and prints pass rates. |
+| `seed/` | Your 22 episodes from the claude.ai Studio prototype. Load them with `npm run import:studio -- --email you@gmail.com`. |
 
 ## How a skill runs (model-agnostic)
 
@@ -43,6 +44,14 @@ To add a model provider, implement `ModelProvider` (`packages/core/src/models/ty
 
 To add a skill, drop a folder with a `SKILL.md` into `skills/`, then add a line to `skills.config.json` with its step and whether it needs the sandbox.
 
+## Chat inside the app
+
+Every episode page has a chat panel.
+- Talk to any model about the episode, for example "write the script in my Engaging style, under 3 minutes" or "make the hook punchier".
+- The model loads the matching skill, edits the card directly, and can start renders on the worker.
+- Threads are saved per episode in the neutral message format, so you can switch models mid-conversation.
+- Code: `packages/core/src/chat.ts`, `apps/web/app/api/chat`, `apps/web/components/ChatPanel.tsx`.
+
 ## Run it locally
 
 ```bash
@@ -50,7 +59,8 @@ cp .env.example .env            # fill in AUTH_*, at least one model key
 docker compose up -d            # Postgres, MinIO, sandbox
 # create the "studio" bucket in MinIO: http://localhost:9001 (minio / minio-secret)
 npm install
-npm run db:push                 # create tables
+npm run db:migrate              # create tables
+npm run import:studio -- --email you@gmail.com   # bring in your Studio episodes
 npm run dev                     # web app on http://localhost:3000
 npm run worker                  # in another terminal
 ```
@@ -72,6 +82,10 @@ For Google sign-in, create an OAuth client at console.cloud.google.com with redi
 ```
 
 In the chat app, try: "List my episodes, read the engaging-narrative-script skill and write the Tetris script, then save it." Or: "Run vox-style-video on the RSA episode."
+
+## Tests
+
+`npm test` runs unit tests plus integration tests against a real embedded Postgres and the real sandbox server. Models are scripted, so it needs no keys and costs nothing. CI runs typecheck, tests and the web build on every push and pull request.
 
 ## Skill evals
 

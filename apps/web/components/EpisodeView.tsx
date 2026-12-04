@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import type { Asset, Episode, EpisodeData, SkillRun, Stage } from "@studio/core";
+import type { Asset, Conversation, Episode, EpisodeData, SkillRun, Stage } from "@studio/core";
 import { moveEpisode, runSkillAction, saveEpisode } from "@/app/actions";
 import { STAGE_INFO } from "./stages";
+import ChatPanel from "./ChatPanel";
 import Teleprompter from "./Teleprompter";
 
 type SkillInfo = { name: string; label: string; stage: Stage | null; description: string; needsSandbox: boolean };
-type AssetWithUrl = Asset & { url: string };
+type AssetWithUrl = Asset & { url: string; originalUrl: string; posterUrl: string | null };
 
 export default function EpisodeView(props: {
-  episode: Episode; assets: AssetWithUrl[]; runs: SkillRun[]; skills: SkillInfo[]; providers: string[]; defaultModel: string;
+  episode: Episode; assets: AssetWithUrl[]; runs: SkillRun[]; conversations: Conversation[]; skills: SkillInfo[]; providers: string[]; defaultModel: string;
 }) {
   const { episode: ep, assets } = props;
   const [view, setView] = useState<Stage>(ep.stage);
@@ -25,7 +26,7 @@ export default function EpisodeView(props: {
   return (
     <>
       <h1 style={{ marginBottom: 0 }}>
-        <input type="text" defaultValue={ep.title} onBlur={(e) => e.target.value !== ep.title && save({ title: e.target.value })} style={{ fontSize: 28, fontWeight: 800, border: 0, background: "transparent", padding: 0 }} />
+        <input key={ep.title} type="text" defaultValue={ep.title} onBlur={(e) => e.target.value !== ep.title && save({ title: e.target.value })} style={{ fontSize: 28, fontWeight: 800, border: 0, background: "transparent", padding: 0 }} />
       </h1>
       <nav className="steps" aria-label="Steps">
         {STAGE_INFO.map((s) => (
@@ -35,7 +36,7 @@ export default function EpisodeView(props: {
         ))}
       </nav>
       <div className="cols2">
-        <section>
+        <section key={String(ep.updatedAt)}>
           {view === "idea" && (
             <>
               <label className="f">Pitch</label>
@@ -70,7 +71,7 @@ export default function EpisodeView(props: {
           )}
           {view === "animate" && (
             <>
-              <div className="media">{video ? <video controls src={video.url} poster={thumb?.url} /> : <p className="muted">No video yet. Pick a style and run it.</p>}</div>
+              <div className="media">{video ? <><video controls src={video.url} poster={thumb?.url ?? video.posterUrl ?? undefined} /><a className="muted" href={video.originalUrl}>Download full quality</a></> : <p className="muted">No video yet. Pick a style and run it, or ask in the chat.</p>}</div>
               <label className="f">Review notes</label>
               <textarea rows={5} defaultValue={ep.data.review?.notes ?? ""} onBlur={(e) => setData({ review: { ...ep.data.review, notes: e.target.value } })} />
             </>
@@ -78,7 +79,7 @@ export default function EpisodeView(props: {
           {view === "package" && (
             <>
               <div className="media" style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 12 }}>
-                {video ? <video controls src={video.url} /> : <p className="muted">No video yet</p>}
+                {video ? <video controls src={video.url} poster={video.posterUrl ?? undefined} /> : <p className="muted">No video yet</p>}
                 {thumb ? <img src={thumb.url} alt="Thumbnail" /> : <p className="muted">No thumbnail yet</p>}
               </div>
               <label className="f">Title</label>
@@ -101,7 +102,7 @@ export default function EpisodeView(props: {
                   };
                   return (
                     <div key={a.id} className="box">
-                      <video controls src={a.url} style={{ width: "100%", aspectRatio: "9/16", background: "#000", borderRadius: 10 }} />
+                      <video controls src={a.url} poster={a.posterUrl ?? undefined} style={{ width: "100%", aspectRatio: "9/16", background: "#000", borderRadius: 10 }} />
                       <label className="f">Title</label>
                       <input type="text" defaultValue={meta.title} onBlur={(e) => setShort("title", e.target.value)} />
                       <label className="f">Caption</label>
@@ -120,6 +121,7 @@ export default function EpisodeView(props: {
           )}
         </section>
         <aside style={{ display: "grid", gap: 14, alignContent: "start" }}>
+          <ChatPanel episodeId={ep.id} conversations={props.conversations} skills={props.skills.map(({ name, label }) => ({ name, label }))} defaultModel={props.defaultModel} />
           <SkillRunner episodeId={ep.id} skills={stageSkills} providers={props.providers} defaultModel={props.defaultModel} />
           {ep.stage === view && view !== "posted" && (
             <button className="btn ghost" onClick={() => {
