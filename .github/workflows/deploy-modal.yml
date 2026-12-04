@@ -1,0 +1,32 @@
+name: Deploy to Modal
+
+# Ships the render sandbox and the job runner whenever main changes them.
+# Needs the MODAL_TOKEN_ID and MODAL_TOKEN_SECRET repository secrets.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sandbox/**"
+      - "apps/worker/**"
+      - "packages/core/**"
+      - "skills/**"
+      - "deploy/**"
+      - "package-lock.json"
+      - ".github/workflows/deploy-modal.yml"
+  workflow_dispatch: {}
+
+concurrency: deploy-modal
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "modal>=1.7,<1.8"
+      - run: modal deploy deploy/modal_app.py
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}

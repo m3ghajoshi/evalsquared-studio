@@ -104,7 +104,12 @@ async function process1(run: SkillRun) {
 console.log(`${workerId} watching for skill runs`);
 for (;;) {
   const run = await claimRun(workerId).catch((e) => { console.error(e); return null; });
-  if (!run) { await new Promise((r) => setTimeout(r, 2000)); continue; }
+  if (!run) {
+    // WORKER_DRAIN=1: work through the queue, then exit (how Modal runs it on a schedule).
+    if (process.env.WORKER_DRAIN === "1") { console.log("queue empty, exiting"); process.exit(0); }
+    await new Promise((r) => setTimeout(r, 2000));
+    continue;
+  }
   console.log(`→ ${run.skill} on ${run.model} for ${run.episodeId}`);
   await process1(run);
 }
