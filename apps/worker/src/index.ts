@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import {
-  addAsset, appendLog, claimRun, finishRun, getEpisode, getSkill, listAssets, runSkill, sandbox, storage, updateEpisode,
+  addAsset, updateAsset, appendLog, claimRun, finishRun, getEpisode, getSkill, listAssets, runSkill, sandbox, storage, updateEpisode,
   type Skill, type SkillRun, type ToolContext,
 } from "@studio/core";
 
@@ -50,10 +50,31 @@ function contextFor(run: SkillRun, skill: Skill): ToolContext {
       const key = storage.keyFor(run.episodeId, fileName);
       await storage.putBytes(key, bytes, mimeOf(fileName));
       const a = await addAsset({ episodeId: run.episodeId, kind: kind as never, storageKey: key, fileName: label ? `${label} (${fileName})` : fileName, mime: mimeOf(fileName), bytes: bytes.length, runId: run.id });
+      if (mimeOf(fileName).startsWith("video/")) await makePreview(run, a.id, path, kind === "short").catch((e) => appendLog(run.id, { type: "info", text: `Preview skipped: ${e.message}` }));
       return { assetId: a.id };
     },
   };
   return ctx;
+}
+
+/**
+ * Every video a skill saves gets a light streamable copy and a poster frame,
+ * made in the same sandbox: 540p H.264 with faststart for the card, JPEG poster.
+ */
+async function makePreview(run: SkillRun, assetId: string, path: string, vertical: boolean) {
+  const q = (s: string) => `'${s.replace(/'/g, "'\\''")}'`;
+  const out = `.previews/${assetId}.mp4`, poster = `.previews/${assetId}.jpg`;
+  const scale = vertical ? "scale=540:-2" : "scale=-2:540";
+  const r = await sandbox.sandboxExec(
+    run.id,
+    `mkdir -p .previews && ffmpeg -v error -y -i ${q(path)} -vf ${scale} -c:v libx264 -preset veryfast -b:v ${vertical ? "1200k" : "650k"} -maxrate 1500k -bufsize 3000k -c:a aac -b:a 96k -movflags +faststart ${out} && ffmpeg -v error -y -ss 2 -i ${q(path)} -frames:v 1 -vf ${scale} -q:v 4 ${poster}`,
+    900,
+  );
+  if (r.code !== 0) throw new Error(r.stderr.slice(0, 300) || `ffmpeg exit ${r.code}`);
+  const previewKey = storage.keyFor(run.episodeId, `${assetId}-preview.mp4`), posterKey = storage.keyFor(run.episodeId, `${assetId}-poster.jpg`);
+  await storage.putBytes(previewKey, await sandbox.sandboxGet(run.id, out), "video/mp4");
+  await storage.putBytes(posterKey, await sandbox.sandboxGet(run.id, poster), "image/jpeg");
+  await updateAsset(assetId, { previewKey, posterKey });
 }
 
 async function process1(run: SkillRun) {

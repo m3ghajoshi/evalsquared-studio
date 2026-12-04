@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { availableProviders, getEpisode, listAssets, listRuns, loadSkills, storage } from "@studio/core";
+import { availableProviders, getEpisode, listAssets, listConversations, listRuns, loadSkills, storage } from "@studio/core";
 import { requireUser } from "@/auth";
 import EpisodeView from "@/components/EpisodeView";
 
@@ -11,8 +11,15 @@ export default async function EpisodePage({ params }: { params: Promise<{ id: st
   const user = await requireUser();
   const ep = await getEpisode(id, user.id);
   if (!ep) notFound();
-  const [assets, runs] = await Promise.all([listAssets(id), listRuns(id)]);
-  const withUrls = await Promise.all(assets.map(async (a) => ({ ...a, url: await storage.downloadUrl(a.storageKey) })));
+  const [assets, runs, conversations] = await Promise.all([listAssets(id), listRuns(id), listConversations(id)]);
+  const withUrls = await Promise.all(
+    assets.map(async (a) => ({
+      ...a,
+      url: await storage.downloadUrl(a.previewKey ?? a.storageKey),
+      originalUrl: await storage.downloadUrl(a.storageKey),
+      posterUrl: a.posterKey ? await storage.downloadUrl(a.posterKey) : null,
+    })),
+  );
   const skills = loadSkills().map(({ name, label, stage, description, needsSandbox }) => ({ name, label: label ?? name, stage: stage ?? null, description, needsSandbox }));
   return (
     <main className="sheet">
@@ -21,6 +28,7 @@ export default async function EpisodePage({ params }: { params: Promise<{ id: st
         episode={JSON.parse(JSON.stringify(ep))}
         assets={JSON.parse(JSON.stringify(withUrls))}
         runs={JSON.parse(JSON.stringify(runs))}
+        conversations={JSON.parse(JSON.stringify(conversations))}
         skills={skills}
         providers={availableProviders()}
         defaultModel={process.env.DEFAULT_MODEL ?? "anthropic:claude-opus-5-5"}

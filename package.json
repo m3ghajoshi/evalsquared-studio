@@ -2,13 +2,19 @@
   "name": "evalsquared-studio",
   "private": true,
   "version": "0.1.0",
-  "workspaces": ["packages/*", "apps/*"],
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
     "dev": "npm run dev -w apps/web",
     "worker": "npm run start -w apps/worker",
     "mcp": "npm run start -w apps/mcp",
     "db:push": "npm run db:push -w packages/core",
     "evals": "npm run evals -w packages/core",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "import:studio": "npm run import:studio -w packages/core --",
+    "db:migrate": "npm run db:migrate -w packages/core",
+    "test": "npm run test -w packages/core"
   }
 }

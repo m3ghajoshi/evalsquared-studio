@@ -122,5 +122,6 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     ROOT.mkdir(parents=True, exist_ok=True)
-    print(f"sandbox on :8787, work root {ROOT}")
-    ThreadingHTTPServer(("0.0.0.0", 8787), Handler).serve_forever()
+    port = int(os.environ.get("SANDBOX_PORT", "8787"))
+    print(f"sandbox on :{port}, work root {ROOT}")
+    ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()

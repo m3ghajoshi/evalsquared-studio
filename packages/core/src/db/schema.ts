@@ -24,6 +24,8 @@ export const episodes = pgTable("episodes", {
   /** Animation skill picked for Make, e.g. "ted-ed-style-video" */
   animSkill: text("anim_skill"),
   script: text("script").notNull().default(""),
+  /** Folder name for this episode's files (e.g. "RSA2048"), also used as the storage prefix in exports */
+  folder: text("folder"),
   archived: boolean("archived").notNull().default(false),
   data: jsonb("data").$type<EpisodeData>().notNull().default({}),
   createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -36,6 +38,12 @@ export type EpisodeData = {
   review?: { checks?: Record<string, boolean>; notes?: string };
   post?: { youtubeUrl?: string; date?: string };
   chosenTakeId?: string;
+  /** Link to the full script with scene cues (e.g. its Google Doc tab) */
+  scriptDoc?: string;
+  /** Original file names from the creator's folder, for files not uploaded yet */
+  files?: { video?: string; thumbnail?: string; takes?: string[]; shorts?: string[] };
+  /** Set when an episode came from another system (e.g. the claude.ai Studio prototype) */
+  importedFrom?: string;
   mainVideoAssetId?: string;
   thumbnailAssetId?: string;
 };
@@ -52,6 +60,9 @@ export const assets = pgTable("assets", {
   durationSec: real("duration_sec"),
   /** Which skill run produced it, if any */
   runId: uuid("run_id"),
+  /** Light streamable copy (540p H.264, faststart) and a poster frame, made by the worker for videos */
+  previewKey: text("preview_key"),
+  posterKey: text("poster_key"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -77,8 +88,31 @@ export const skillRuns = pgTable("skill_runs", {
   finishedAt: timestamp("finished_at"),
 });
 
+/** In-app chat: one thread per episode (or more), any model, with your skills on hand. */
+export const conversations = pgTable("conversations", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  episodeId: uuid("episode_id").notNull().references(() => episodes.id, { onDelete: "cascade" }),
+  title: text("title").notNull().default("Chat"),
+  model: text("model").notNull(),
+  /** Skill the thread is anchored on (its instructions go in the system prompt), if any */
+  skill: text("skill"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+/** Messages stored in the neutral format, so a thread can switch models mid-way. */
+export const chatMessages = pgTable("chat_messages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  conversationId: uuid("conversation_id").notNull().references(() => conversations.id, { onDelete: "cascade" }),
+  role: text("role").$type<"user" | "assistant">().notNull(),
+  parts: jsonb("parts").$type<import("../models/types.ts").Part[]>().notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export type RunEvent = { t: number; type: "text" | "tool" | "result" | "error" | "info"; text: string };
 
 export type Episode = typeof episodes.$inferSelect;
 export type Asset = typeof assets.$inferSelect;
 export type SkillRun = typeof skillRuns.$inferSelect;
+export type Conversation = typeof conversations.$inferSelect;
+export type ChatMessage = typeof chatMessages.$inferSelect;
