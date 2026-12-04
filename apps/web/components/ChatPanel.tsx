@@ -45,7 +45,7 @@ export default function ChatPanel({ episodeId, conversations, skills, defaultMod
       if (c.messages) { setLines(toLines(c.messages)); setModel(c.model); }
     });
   }, [convoId, episodeId]);
-  useEffect(() => end.current?.scrollIntoView({ block: "end" }), [lines]);
+  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [lines]);
 
   async function send() {
     const msg = text.trim();

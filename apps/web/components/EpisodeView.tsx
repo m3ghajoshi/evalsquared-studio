@@ -144,7 +144,9 @@ function SkillRunner({ episodeId, skills, providers, defaultModel }: { episodeId
   const [model, setModel] = useState(defaultModel);
   const [notes, setNotes] = useState("");
   const [busy, start] = useTransition();
-  useEffect(() => setSkill(skills[0]?.name ?? ""), [skills]);
+  const skillKey = skills.map((s) => s.name).join(",");
+  // Reset the choice only when the step's skill list actually changes, not on every render.
+  useEffect(() => { setSkill(skills[0]?.name ?? ""); }, [skillKey]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!skills.length) return <div className="box"><h4>Your skills</h4><p className="muted">No skill is set for this step.</p></div>;
   return (
     <div className="box">
@@ -169,7 +171,7 @@ function SkillRunner({ episodeId, skills, providers, defaultModel }: { episodeId
 /** Live log of skill runs; polls the active ones. */
 function Runs({ initial }: { initial: SkillRun[] }) {
   const [runs, setRuns] = useState(initial);
-  useEffect(() => setRuns(initial), [initial]);
+  useEffect(() => { setRuns(initial); }, [initial]);
   useEffect(() => {
     const active = runs.filter((r) => r.status === "queued" || r.status === "running");
     if (!active.length) return;
